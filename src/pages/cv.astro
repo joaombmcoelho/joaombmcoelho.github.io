@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Ic from '../components/Ic.astro';
+const edu = [
+  { n: 'BSc in Computer Science and Engineering (LEIC-A)', d: '2025 – 2028 (expected)', i: 'Instituto Superior Técnico – University of Lisbon, Lisbon', b: 'Coursework: Systems Programming, Object-Oriented Programming, Data Structures & Algorithms, Computer Architecture, Artificial Intelligence & Mathematics.' },
+  { n: 'High School Diploma in Science and Technology', d: '2022 – 2025', i: 'Escola Secundária Vergílio Ferreira', b: 'Academic Distinction: Honor Roll in the final year for academic excellence.' },
+];
+const projs = [
+  { id: 'erp', n: 'Express Retail Platform (ERP) — ongoing', s: 'Java · OOP · CLI · UML', b: ['Building an object-oriented command-line retail management system featuring dynamic order splitting, inventory tracking and state serialization.', 'Designing a highly extensible architecture following the Open-Closed Principle.'] },
+  { id: 'cloudist', n: 'CloudIST VM Simulator — ongoing', s: 'C · Multithreading · Linux · POSIX', b: ['Developing a data center simulator in C to manage virtual machine allocation and concurrent request processing.', 'Implementing multithreading, process isolation (fork, exec), and strict CPU/memory limits via POSIX system calls.'] },
+  { id: 'invoicing', n: 'Invoicing & Inventory CLI', s: 'C · Data Structures · Algorithms · CLI', b: ['Built a stock-management system in C featuring a product catalogue, shopping cart, and invoice history.', 'Implemented a custom merge sort, EAN checksum validation, and a wildcard search engine.'] },
+  { id: 'scrabble', n: 'Scrabble Game & Agent', s: 'Python · Algorithms · AI', b: ['Built a full Scrabble engine in Python for human and bot players across three difficulty levels.', 'Implemented board/move validation, a custom xorshift shuffle algorithm, and a move-search AI agent.'] },
+];
+const skills = [['code', 'programming', 'C, Java, Python, Assembly (RISC-V), HTML/CSS, Prolog'], ['tools', 'tools & environments', 'Linux, Docker, Git, macOS / WSL'], ['lang', 'languages', 'Portuguese (native), English (fluent – EFSET C1), French (elementary – DELF A2)']];
+const extra = [
+  //{ n: 'Cybersecurity Seminars & Meetings', b: ['Participating in internal cybersecurity group meetings on system vulnerabilities, network security and ethical hacking.'] },
+  { n: 'Early Coding Competitions & Hackathons', b: ['1st Place – Nova FCT Coding Fest (2016): won a collaborative hackathon.', 'Mobile Translation App – Happy Code Academy (2018): Portuguese-to-English Android translator with MIT App Inventor.'] },
+];
+---
+<Base title="CV" description="CV of João Coelho, Computer Science and Engineering student at Instituto Superior Técnico." crumbs={[{ label: 'joão', href: '/' }, { label: 'cv' }]}>
+  <main id="main" class="page">
+    <header class="page-head reveal" style="--i:1">
+      <h1>João Coelho</h1>
+      <p class="sub">Computer Science and Engineering student · Lisbon, Portugal</p>
+      <div class="actions">
+        <a class="pill" href="/cv/joao-coelho-cv-en.pdf" download><span class="pi"><Ic n="down" s={15} />Download PDF</span></a>
+        <a class="rb" href="/cv/joao-coelho-cv-en.pdf" target="_blank" rel="noopener" aria-label="View PDF in new tab"><Ic n="eye" s={18} /></a>
+        <button class="rb" type="button" data-print aria-label="Print CV"><Ic n="print" s={18} /></button>
+      </div>
+    </header>
+    <p class="lede reveal" style="--i:2">2nd-year Computer Science and Engineering student at Instituto Superior Técnico, driven by solving problems across the entire software stack. Building on a solid foundation in C, Java and Python, with a strong focus on systems programming and software architecture. Looking for a summer internship to build functional and scalable software.</p>
+
+    <section id="education" class="cv-sec"><h2 class="label focus">education</h2>
+      {edu.map((e) => (<article class="entry focus"><div class="eh"><h3>{e.n}</h3><span>{e.d}</span></div><p class="org">{e.i}</p><p>{e.b}</p></article>))}
+    </section>
+    <section class="cv-sec"><h2 class="label focus">projects</h2>
+      {projs.map((e) => (<article class="entry focus"><div class="eh"><h3><a href={`/projects/${e.id}/`}>{e.n}</a></h3></div><p class="org">{e.s}</p><ul>{e.b.map((x) => <li>{x}</li>)}</ul></article>))}
+      <p class="more focus"><a href="/#projects">All projects →</a></p>
+    </section>
+    <section class="cv-sec"><h2 class="label focus">skills</h2>
+      <dl class="kv focus">{skills.map(([ic, k, v]) => (<div><dt><Ic n={ic} s={15} class="inl" />{k}</dt><i></i><dd>{v}</dd></div>))}</dl>
+    </section>
+    <section class="cv-sec"><h2 class="label focus">extracurriculars</h2>
+      {extra.map((e) => (<article class="entry focus"><div class="eh"><h3>{e.n}</h3></div><ul>{e.b.map((x) => <li>{x}</li>)}</ul></article>))}
+    </section>
+  </main>
+</Base>
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    f.src = '/cv/joao-coelho-cv-en.pdf';
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { window.open(f.src, '_blank'); } };
+    document.body.append(f);
+  });
+</script>

@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Float from '../components/Float.astro';
+import Ic from '../components/Ic.astro';
+import { getCollection } from 'astro:content';
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const groups = [['personal', projects.filter((p) => p.data.kind === 'Personal')], ['coursework', projects.filter((p) => p.data.kind === 'Coursework')]];
+// Imagens laterais (só desktop). Só src é obrigatório; inclinação, lado, tamanho e rabisco são automáticos.
+// Opcionais: side ('left'|'right'), top, w, rot, note
+const floats = [
+  { src: '/floats/me.png', top: '40px', note: 'me' },
+  { src: '/floats/my_workplace.png', top: '420px', note: 'my workplace' },
+];
+const line1 = ['Computer', 'Science'];
+const line2 = ['&', 'Engineering', 'Student.'];
+---
+
+<Base>
+  <div class="wave" data-wave aria-hidden="true"><i></i><i></i><i></i></div>
+  <main id="main">
+    <section class="hero" id="top">
+      <p class="eyebrow reveal" style="--i:0"><img src="/pfp.png" alt="" width="22" height="22" /> João Coelho</p>
+      <h1 class="display">
+        <span class="ln">{line1.map((w, i) => (<><span class="w reveal" style={`--i:${i + 1}`}>{w}</span>{' '}</>))}</span>
+        <span class="ln">{line2.map((w, i) => (<><span class="w reveal" style={`--i:${i + 4}`}>{w}</span>{' '}</>))}</span>
+      </h1>
+      <p class="sub-hero reveal" style="--i:6">University of Lisbon · Instituto Superior Técnico</p>
+      <a class="pill reveal" style="--i:7" href="/cv/">
+        <span class="pi"><Ic n="file" s={15} />Check my CV</span>
+      </a>
+      <div class="icons reveal" style="--i:8">
+        <a href="mailto:joao.mbmc@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/></svg></a>
+        <a href="https://github.com/joaombmcoelho" aria-label="GitHub" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.12c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.12 3.06.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.15v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+        <a href="https://www.linkedin.com/in/joaombmcoelho" aria-label="LinkedIn" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+        <a href="https://github.com/joaombmcoelho/ist-projects" aria-label="University projects repository" rel="noopener"><Ic n="cap" s={20} /></a>
+      </div>
+      <a class="chev reveal" style="--i:10" href="#about" data-scroll-next aria-label="Scroll down"><svg viewBox="0 0 24 8" width="26" height="9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l11 6 11-6"/></svg></a>
+    </section>
+
+    <div class="col">
+      <Float items={floats} />
+      <section id="about" class="sec">
+        <h2 class="label focus">about</h2>
+        <p class="lede short focus">2nd-year CS student in <Ic n="city" s={20} class="inl" /> Lisbon, at <Ic n="cap" s={20} class="inl" /> Técnico. <br>
+        Expected graduation: 2028. Looking for internships.</p>
+      </section>
+
+      <section id="projects" class="sec">
+        <h2 class="label focus">projects</h2>
+        {groups.map(([name, list]) => (
+          <div class="group focus">
+            <h3 class="label">{name}</h3>
+            <ul class="rows">
+              {list.map((p) => (
+                <li><a href={`/projects/${p.id}/`}>
+                  <Ic n={p.data.icon} class="ico" />
+                  <span class="t"><b>{p.data.title}</b><span class="d"> – {p.data.short}</span></span>
+                  <span class="m">{p.data.status === 'ongoing' ? 'ongoing' : p.data.year}</span>
+                  <Ic n="chev" s={14} class="chv" />
+                </a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    </div>
+  </main>
+</Base>

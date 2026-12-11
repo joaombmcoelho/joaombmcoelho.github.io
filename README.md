@@ -1,54 +1,43 @@
 # joaombmcoelho.github.io
 
-Personal portfolio website of João Coelho, with a bilingual (EN/PT) CV page, light/dark theme and automatic PDF generation. Built with plain HTML, CSS and JavaScript, with no frameworks and no build step.
+Astro (static) + vanilla CSS. Deploys to GitHub Pages via `.github/workflows/deploy.yml`
+(Settings → Pages → Source: GitHub Actions).
 
-**Live site:** https://joaombmcoelho.github.io
+    npm install && npm run dev      # local
+    npm run build                   # → dist/
 
-## Features
+## Add a project / article
+Create `src/content/projects/my-thing.md`:
 
-- Project showcase on the landing page
-- CV page in English and Portuguese, switchable in the browser
-- Light and dark theme
-- CV exported to PDF in both languages from a single source
+    ---
+    title: My thing
+    description: One line shown in the list.
+    kind: Personal            # Coursework | Personal
+    status: finished          # ongoing | finished
+    stack: [Rust, CLI]
+    repo: https://github.com/...   # optional
+    order: 7
+    ---
+    ## intro
+    Text in Markdown.
 
-## Project Structure
+    ![alt](../../assets/projects/shot.png)
+    *Caption goes on the next line*
 
-## Project Structure
-- index.html Landing page and projects
-- cv.html CV page (text keyed with data-i18n)
-- assets/ Images and generated CV PDFs (assets/cv/)
-- data/i18n.json CV translations (EN and PT)
-- css/style.css Styles; theme colors at the top, in :root
-- js/main.js Theme toggle, menu, CV language switch
-- gen_cv_pdf.py Generates assets/cv/*.pdf from cv.html
+    <div class="pair">
 
+    ![left](../../assets/projects/a.png)
 
+    ![right](../../assets/projects/b.png)
 
-## Getting Started
+    </div>
 
-Clone the repository and serve it with any static file server:
+Put images in `src/assets/projects/`. Click an image to zoom. `draft: true` hides a page.
 
-```bash
-git clone https://github.com/joaombmcoelho/joaombmcoelho.github.io.git
-cd joaombmcoelho.github.io
-python3 -m http.server 8000
-```
+## Motion
+All timings are CSS variables at the top of `src/styles/global.css`
+(`--d-reveal`, `--d-out`, `--stagger`, `--blur`). Page transitions use cross-document
+View Transitions (Chrome/Safari; other browsers navigate instantly). `prefers-reduced-motion` disables everything.
 
-Open <http://localhost:8000>.
-
-> Use a local server instead of opening `index.html` directly: the CV page loads `data/i18n.json` with `fetch`, which browsers block on `file://`.
-
-## Generate CV PDFs
-
-Requires [wkhtmltopdf](https://wkhtmltopdf.org/downloads.html) and BeautifulSoup:
-
-```bash
-pip3 install beautifulsoup4
-python3 gen_cv_pdf.py
-```
-
-The PDFs are written to `assets/cv/`.
-
-## Deployment
-
-The site is hosted on GitHub Pages and deploys automatically on every push to `main`.
+## CV PDF
+`public/cv/joao-coelho-cv-en.pdf` is static. Replace it, or print the /cv/ page (print styles included).

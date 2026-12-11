@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string; crumbs?: { label: string; href?: string }[]; nav?: boolean }
+const { title, description = 'João Coelho — Computer Science and Engineering student at Técnico Lisboa.', crumbs = [], nav = false } = Astro.props;
+const full = title ? `${title} — João Coelho` : 'João Coelho';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+  <link rel="preload" href="/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try { var t = localStorage.getItem('theme'); if (t) d.dataset.theme = t; } catch (e) {}
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) d.classList.add('vt'); });
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    {crumbs.length > 0 ? (
+      <nav class="crumbs reveal" style="--i:0" aria-label="Breadcrumb">
+        <a class="back" href={crumbs.length > 1 ? (crumbs[crumbs.length - 2].href ?? '/') : '/'} aria-label="Go back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      </nav>
+    ) : <span />}
+    <button class="theme" type="button" data-theme-toggle aria-label="Toggle dark mode">
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </header>
+  <slot />
+  <footer class="foot">
+    <span>© 2026 João Coelho</span>
+    <span class="foot-links"><a href="https://github.com/joaombmcoelho" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/joaombmcoelho" rel="noopener">LinkedIn</a><a href="mailto:joao.mbmc@gmail.com">Email</a></span>
+  </footer>
+  <script>import '../scripts/main.js';</script>
+</body>
+</html>

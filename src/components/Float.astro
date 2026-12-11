@@ -1,0 +1,52 @@
+---
+// Imagens laterais: só precisas de src (+ note). O resto é automático e estável por imagem.
+// `w` (opcional) agora funciona como "peso" relativo: 160 ≈ pequena, 190 ≈ grande. O tamanho real adapta-se ao ecrã.
+import { getImage } from 'astro:assets';
+const { items = [] } = Astro.props;
+// Todas as imagens vivem em src/assets/floats/ — o Astro redimensiona-as (Lanczos, via sharp) para vários
+// tamanhos e o browser escolhe o mais próximo de 1x/2x/3x do ecrã. Nada de reduzir 600px → 200px no browser (isso é o que desfocava).
+const files = import.meta.glob('/src/assets/floats/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' });
+const find = (src: string) => files[`/src/assets/floats/${src.split('/').pop()}`] as ImageMetadata | undefined;
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const WIDTHS = [300, 450, 600, 900, 1200];
+const make = async (src: string) => {
+  const meta = find(src);
+  if (!meta) return { nw: 0, nh: 0, url: src, srcset: undefined };
+  const ws = [...WIDTHS.filter((w) => w < meta.width), meta.width];
+  const imgs = await Promise.all(ws.map((width) => getImage({ src: meta, width, format: 'png' })));
+  return {
+    nw: meta.width, nh: meta.height, url: imgs[imgs.length - 1].src,
+    srcset: imgs.map((im, i) => `${im.src} ${ws[i]}w`).join(', '),
+  };
+};
+const list = await Promise.all(items.map(async (f, i) => {
+  const h = hash(f.src);
+  const side = f.side ?? (i % 2 === 0 ? 'right' : 'left');
+  const mag = 1.5 + (h % 25) / 10;                      // 1.5° – 4°
+  const d = await make(f.src);
+  const ok = d.nw > 20 && d.nh > 20;
+  const nw = ok ? d.nw : 600, nh = ok ? d.nh : 400;
+  return {
+    ...f, side, nw, cap: ok, url: d.url, srcset: d.srcset,
+    ar: +(nw / nh).toFixed(3),
+    s: +(0.9 + ((f.w ?? 175) - 160) / 150).toFixed(2),  // 160→0.9, 190→1.1
+    top: f.top ?? `${90 + i * 400}px`,
+    rot: f.rot ?? (side === 'right' ? mag : -mag),
+    corner: ['tl', 'br', 'tr', 'bl'][(h + i) % 4],
+  };
+}));
+---
+{list.map((f) => (
+  <figure class={`float ${f.side}`} style={`top:${f.top};--s:${f.s};--ar:${f.ar};--nw:${f.cap ? f.nw + 'px' : '9999px'};--rot:${f.rot}deg`} aria-hidden={f.note ? undefined : 'true'}>
+    <div class="shot">
+      <span class={`doodle c-${f.corner}`} aria-hidden="true"><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 28C3 14 12 5 27 3"/></svg></span>
+      <img src={f.url} srcset={f.srcset} sizes="300px" alt={f.alt ?? f.note ?? ''} loading="lazy" decoding="async" width={f.nw} height={Math.round(f.nw / f.ar)} />
+    </div>
+    {f.note && (
+      <figcaption class="note">
+        <svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 37C7 27 11 16 20 5M20 5l-.2 8M20 5l-7.8 1.8"/></svg>
+        <span>{f.note}</span>
+      </figcaption>
+    )}
+  </figure>
+))}

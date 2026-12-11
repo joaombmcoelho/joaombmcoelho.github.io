@@ -1,0 +1,15 @@
+# dependências
+node_modules/
+
+# output do build e cache do Astro
+dist/
+.astro/
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# logs e variáveis de ambiente
+npm-debug.log*
+.env
+.env.*
