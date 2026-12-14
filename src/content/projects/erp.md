@@ -22,6 +22,6 @@ It handles inventory tracking, dynamic order splitting and state serialization, 
 
 The design is built to stay extensible, following the Open-Closed Principle: new behaviour is added by extending the model, not by editing what already works.
 
-![UML](/images/erp_core.png)
+![UML](/images/erp_core.webp)
 
 <!-- TODO: add UML diagram, e.g. ![Class diagram](../../assets/projects/erp-uml.png) -->

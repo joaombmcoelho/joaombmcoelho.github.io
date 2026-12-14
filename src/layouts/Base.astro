@@ -25,6 +25,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       var d = document.documentElement; d.classList.add('js');
       try { var t = localStorage.getItem('theme'); if (t) d.dataset.theme = t; } catch (e) {}
       addEventListener('pagereveal', function (e) { if (e.viewTransition) d.classList.add('vt'); });
+      // blue wave on the home page: decided here so it starts on the very first frame (no JS-bundle delay)
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var n = performance.getEntriesByType('navigation')[0], f = true;
+        try { f = !sessionStorage.getItem('waved'); sessionStorage.setItem('waved', '1'); } catch (e) {}
+        if (f || (n && n.type === 'reload')) d.classList.add('wave-on');
+      }
     })();
   </script>
 </head>
@@ -33,12 +39,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <header class="top">
     {crumbs.length > 0 ? (
       <nav class="crumbs reveal" style="--i:0" aria-label="Breadcrumb">
-        <a class="back" href={crumbs.length > 1 ? (crumbs[crumbs.length - 2].href ?? '/') : '/'} aria-label="Go back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        <a class="back" href={crumbs.length > 1 ? (crumbs[crumbs.length - 2].href ?? '/') : '/'} aria-label="Go back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
       </nav>
     ) : <span />}
     <button class="theme" type="button" data-theme-toggle aria-label="Toggle dark mode">
-      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
-      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
     </button>
   </header>
   <slot />

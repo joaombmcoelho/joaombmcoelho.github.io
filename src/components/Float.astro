@@ -8,14 +8,17 @@ const { items = [] } = Astro.props;
 const files = import.meta.glob('/src/assets/floats/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' });
 const find = (src: string) => files[`/src/assets/floats/${src.split('/').pop()}`] as ImageMetadata | undefined;
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-const WIDTHS = [300, 450, 600, 900, 1200];
+const WIDTHS = [200, 260, 340, 440, 560, 720, 960]; // perto do tamanho real mostrado (≤ ~330px × DPR 3) → o browser quase não reduz = nítido
+const OPT = { format: 'webp' as const, quality: 88 };
 const make = async (src: string) => {
   const meta = find(src);
-  if (!meta) return { nw: 0, nh: 0, url: src, srcset: undefined };
-  const ws = [...WIDTHS.filter((w) => w < meta.width), meta.width];
-  const imgs = await Promise.all(ws.map((width) => getImage({ src: meta, width, format: 'png' })));
+  if (!meta) return { nw: 0, nh: 0, url: src, srcset: undefined, full: undefined };
+  const ws = WIDTHS.filter((w) => w < meta.width);
+  if (meta.width <= 960) ws.push(meta.width);
+  const imgs = await Promise.all(ws.map((width) => getImage({ src: meta, width, ...OPT })));
+  const full = await getImage({ src: meta, width: Math.min(meta.width, 1800), ...OPT }); // só carrega ao clicar (zoom)
   return {
-    nw: meta.width, nh: meta.height, url: imgs[imgs.length - 1].src,
+    nw: meta.width, nh: meta.height, url: imgs[Math.min(3, imgs.length - 1)].src, full: full.src,
     srcset: imgs.map((im, i) => `${im.src} ${ws[i]}w`).join(', '),
   };
 };
@@ -27,12 +30,14 @@ const list = await Promise.all(items.map(async (f, i) => {
   const ok = d.nw > 20 && d.nh > 20;
   const nw = ok ? d.nw : 600, nh = ok ? d.nh : 400;
   return {
-    ...f, side, nw, cap: ok, url: d.url, srcset: d.srcset,
+    ...f, side, nw, cap: ok, url: d.url, srcset: d.srcset, full: d.full, nh,
     ar: +(nw / nh).toFixed(3),
     s: +(0.9 + ((f.w ?? 175) - 160) / 150).toFixed(2),  // 160→0.9, 190→1.1
     top: f.top ?? `${90 + i * 400}px`,
     rot: f.rot ?? (side === 'right' ? mag : -mag),
     corner: ['tl', 'br', 'tr', 'bl'][(h + i) % 4],
+    // espelha a largura CSS de .float → o browser escolhe a variante certa (nem grande demais, nem pequena)
+    sizes: `(min-width:1100px) max(150px, min(calc(clamp(150px, calc((100vw - 660px) / 2 - 80px), 270px) * ${+(0.9 + ((f.w ?? 175) - 160) / 150).toFixed(2)}), calc(330px * ${+(nw / nh).toFixed(3)}), ${ok ? nw : 9999}px)), 300px`,
   };
 }));
 ---
@@ -40,7 +45,7 @@ const list = await Promise.all(items.map(async (f, i) => {
   <figure class={`float ${f.side}`} style={`top:${f.top};--s:${f.s};--ar:${f.ar};--nw:${f.cap ? f.nw + 'px' : '9999px'};--rot:${f.rot}deg`} aria-hidden={f.note ? undefined : 'true'}>
     <div class="shot">
       <span class={`doodle c-${f.corner}`} aria-hidden="true"><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 28C3 14 12 5 27 3"/></svg></span>
-      <img src={f.url} srcset={f.srcset} sizes="300px" alt={f.alt ?? f.note ?? ''} loading="lazy" decoding="async" width={f.nw} height={Math.round(f.nw / f.ar)} />
+      <img src={f.url} srcset={f.srcset} sizes={f.sizes} data-full={f.full} data-nw={f.nw} data-nh={f.nh} alt={f.alt ?? f.note ?? ''} loading="lazy" decoding="async" width={f.nw} height={Math.round(f.nw / f.ar)} />
     </div>
     {f.note && (
       <figcaption class="note">
